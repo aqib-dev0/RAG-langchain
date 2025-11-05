@@ -58,34 +58,20 @@ class LanguageModelHandler:
         # Initialize the appropriate LLM
         if llm_model_type == "openai":
             # Use OpenAI
-            if not openai_api_key:
-                openai_api_key = os.environ.get("OPENAI_API_KEY")
-                if not openai_api_key:
-                    raise ValueError("OpenAI API key is required for OpenAI models")
+            if not anthropic_api_key:
+                anthropic_api_key = os.environ.get("ANTHROPIC_API_KEY")
+                if not anthropic_api_key:
+                    raise ValueError("Anthropic API key is required for Claude models")
             
-            # Check for custom API base URL
-            if not openai_api_base:
-                openai_api_base = os.environ.get("OPENAI_API_BASE")
+            logger.info(f"Initializing Claude LLM with model: {claude_model_name}")
             
-            logger.info(f"Initializing OpenAI LLM with model: {openai_model_name}")
-            
-            # Initialize with or without custom base URL
-            if openai_api_base:
-                logger.info(f"Using custom API base URL: {openai_api_base}")
-                self.llm = ChatOpenAI(
-                    model=openai_model_name,
-                    openai_api_key=openai_api_key,
-                    openai_api_base=openai_api_base,
-                    temperature=temperature,
-                    max_tokens=max_tokens
-                )
-            else:
-                self.llm = ChatOpenAI(
-                    model=openai_model_name,
-                    openai_api_key=openai_api_key,
-                    temperature=temperature,
-                    max_tokens=max_tokens
-                )
+            # Use native Anthropic API
+            self.llm = ChatAnthropic(
+                model=claude_model_name,
+                anthropic_api_key=anthropic_api_key,
+                temperature=temperature,
+                max_tokens=max_tokens
+            )
         
         elif llm_model_type == "claude":
             # Use Anthropic Claude
@@ -144,35 +130,22 @@ class LanguageModelHandler:
             )
         
         else:
-            logger.warning(f"Unknown LLM model type: {llm_model_type}. Using OpenAI.")
+            logger.warning(f"Unknown LLM model type: {llm_model_type}. Using Claude.")
             
-            if not openai_api_key:
-                openai_api_key = os.environ.get("OPENAI_API_KEY")
-                if not openai_api_key:
-                    raise ValueError("OpenAI API key is required for OpenAI models")
+            if not anthropic_api_key:
+                anthropic_api_key = os.environ.get("ANTHROPIC_API_KEY")
+                if not anthropic_api_key:
+                    raise ValueError("Anthropic API key is required for Claude models")
             
-            # Check for custom API base URL
-            if not openai_api_base:
-                openai_api_base = os.environ.get("OPENAI_API_BASE")
+            self.llm_model_type = "claude"
             
-            self.llm_model_type = "openai"
-            
-            # Initialize with or without custom base URL
-            if openai_api_base:
-                self.llm = ChatOpenAI(
-                    model=openai_model_name,
-                    openai_api_key=openai_api_key,
-                    openai_api_base=openai_api_base,
-                    temperature=temperature,
-                    max_tokens=max_tokens
-                )
-            else:
-                self.llm = ChatOpenAI(
-                    model=openai_model_name,
-                    openai_api_key=openai_api_key,
-                    temperature=temperature,
-                    max_tokens=max_tokens
-                )
+            # Initialize with native Anthropic API
+            self.llm = ChatAnthropic(
+                model=claude_model_name,
+                anthropic_api_key=anthropic_api_key,
+                temperature=temperature,
+                max_tokens=max_tokens
+            )
     
     def get_llm(self) -> Union[ChatOpenAI, ChatAnthropic, HuggingFaceHub]:
         """

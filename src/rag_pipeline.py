@@ -116,8 +116,8 @@ class RAGPipeline:
                 embedding_model_type=self.embedding_model_type,
                 openai_model_name=self.openai_embedding_model,
                 local_model_name=self.local_embedding_model,
-                openai_api_key=self.openai_api_key,
-                openai_api_base=self.openai_api_base
+                openai_api_key=self.openai_api_key if self.embedding_model_type == "openai" else None,
+                openai_api_base=self.openai_api_base if self.embedding_model_type == "openai" else None
             )
             
             # Get the embedding model
@@ -135,9 +135,10 @@ class RAGPipeline:
                 llm_model_type=self.llm_model_type,
                 openai_model_name=self.openai_llm_model,
                 local_model_name=self.local_llm_model,
-                openai_api_key=self.openai_api_key,
-                openai_api_base=self.openai_api_base,
-                huggingface_api_token=self.huggingface_api_token,
+                openai_api_key=self.openai_api_key if self.llm_model_type == "openai" else None,
+                openai_api_base=self.openai_api_base if self.llm_model_type == "openai" else None,
+                huggingface_api_token=self.huggingface_api_token if self.llm_model_type == "huggingface" else None,
+                anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY") if self.llm_model_type == "claude" else None,
                 temperature=self.temperature,
                 max_tokens=self.max_tokens
             )
